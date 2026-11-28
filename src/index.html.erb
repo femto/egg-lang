@@ -1,0 +1,279 @@
+<%- gh = "https://github.com/femto/egg" -%>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egg programming language</title>
+<meta name="description" content="A systems language where a function's power is in its signature, and memory is safe without a GC or lifetime annotations.">
+<meta property="og:title" content="Egg programming language">
+<meta property="og:description" content="A systems language where a function's power is in its signature, and memory is safe without a GC or lifetime annotations.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://femto.github.io/egg-lang/">
+<meta property="og:image" content="https://femto.github.io/egg-lang/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="egg.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href="./"><img src="egg.svg" alt="" width="22" height="22"> Egg</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#performance">Performance</a>
+      <a href="#packages">Packages</a>
+      <a href="<%= gh %>/blob/main/spec/core.md">Spec</a>
+      <a href="<%= gh %>">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <%- if version -%>
+      <a class="pill" href="<%= gh %>/releases/tag/v<%= version %>">v<%= version %> released</a>
+      <%- end -%>
+      <h1>A function's power is in its signature.</h1>
+      <p class="lede">Egg is a systems language where memory is safe without a GC or lifetime annotations. It compiles to portable C99, and it is designed to be written by AI and read by people.</p>
+      <div class="install" id="install">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="sh">macOS / Linux</button>
+          <button role="tab" aria-selected="false" data-tab="ps">Windows</button>
+        </div>
+        <div class="cmd" data-panel="sh"><code>curl -fsSL https://raw.githubusercontent.com/femto/egg/main/install.sh | sh</code><button class="copy" aria-label="Copy">Copy</button></div>
+        <div class="cmd" data-panel="ps" hidden><code>irm https://raw.githubusercontent.com/femto/egg/main/install.ps1 | iex</code><button class="copy" aria-label="Copy">Copy</button></div>
+        <p class="note">Native eggc and clutch for Linux, macOS and Windows. You also need a C compiler.</p>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="<%= gh %>#quick-start">Get started</a>
+        <a class="btn" href="<%= gh %>/blob/main/spec/core.md">Read the spec</a>
+      </div>
+    </div>
+    <div class="window">
+      <div class="window-bar"><span></span><span></span><span></span><em>hello.egg</em></div>
+<%= egg.("hello", <<~EGG)
+uses alloc, io
+
+fn greet(io: Io, a: Allocator, name: str) void {
+    const msg = a.concat("hello, ", name)
+    defer a.free(msg)
+    io.print(msg)
+}
+
+fn main(io: Io, a: Allocator) void {
+    greet(io, a, "egg")
+}
+EGG
+%>
+      <div class="window-out"><span class="prompt">$</span> eggc run hello.egg<br>hello, egg</div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="wrap">
+  <h2>What makes Egg different</h2>
+  <div class="cards">
+    <article>
+      <h3>Capabilities, not ambient power</h3>
+      <p>The core language can't do IO or allocate. A file declares <code>uses io, alloc</code>, and <code>main</code> passes the values down, so a signature shows what a function can touch.</p>
+    </article>
+    <article>
+      <h3>Ownership without a GC</h3>
+      <p>A buffer has one owner. Use after free, double free and leaks are compile errors, with no lifetime annotations.</p>
+    </article>
+    <article>
+      <h3>No undefined behaviour</h3>
+      <p>Outside <code>allow unsafe</code> code, integer overflow, integer division by zero and out-of-bounds indexing panic. They never wrap or corrupt memory.</p>
+    </article>
+    <article>
+      <h3>Threads without data races</h3>
+      <p>Owned values move between threads over channels. What threads share is immutable (<code>Shared(T)</code>) or atomic, as in Erlang, so there are no locks.</p>
+    </article>
+    <article>
+      <h3>Fast enough for systems work</h3>
+      <p>Near C on most programs with every check on, and 1.3 to 5.6 times the Rust port's throughput on a real web app's benchmark routes.</p>
+    </article>
+    <article>
+      <h3>Built for AI</h3>
+      <p>Strict errors with stable codes, diagnostics as JSON (<code>eggc check --json</code>), and the whole spec in one command (<code>eggc spec</code>) to paste into a prompt.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap" id="catches">
+  <h2>The compiler catches it</h2>
+  <p class="sub">Each mistake below is a compile error with a stable code, not a crash in production.</p>
+  <div class="catches">
+    <div class="catch">
+      <h3>Forget the <code>defer</code>, and the leak does not compile</h3>
+<%= diag.(<<~TXT)
+hello.egg:4:11: error[E135]: 'msg' still owns its buffer when 'greet' ends; free it (a.free(msg)), return it or pass it on
+TXT
+%>
+    </div>
+    <div class="catch">
+      <h3>Drop <code>io</code> from <code>uses</code>, and neither does the capability</h3>
+<%= diag.(<<~TXT)
+hello.egg:6:8: error[E130]: 'greet' uses io (Io.print), but its module does not declare it; add `uses io` at the top of the file
+TXT
+%>
+    </div>
+    <div class="catch">
+      <h3>Change a buffer while a slice of it is still needed</h3>
+<%= egg.("slice!", <<~EGG)
+const path = line[4..]
+a.push(&line, '!')      // may move the bytes
+io.print(path)
+EGG
+%>
+<%= diag.(<<~TXT)
+slice.egg:7:12: error[E149]: 'line' cannot be changed here: the slice 'path' of it is used later
+TXT
+%>
+      <p class="note">Once <code>path</code> is finished with, the same <code>push</code> is fine: a borrow ends at its last use.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap split" id="example">
+  <div>
+    <h2>Familiar, and small</h2>
+    <p>Egg follows Zig but stays smaller: tagged unions, <code>switch</code>, slices, errors as values and <code>comptime</code> generics, but no operator overloading, implicit conversions or hidden allocation.</p>
+    <p>Function signatures spell out their types; bodies may infer them. Types read left to right: <code>[]u8</code>, <code>?T</code>, <code>!T</code>.</p>
+    <p><a href="<%= gh %>/tree/main/examples">More examples</a>: an HTTP server with a thread pool and keep-alive, a bytecode VM, a SQLite blog.</p>
+  </div>
+  <div class="window">
+    <div class="window-bar"><span></span><span></span><span></span><em>shapes.egg</em></div>
+<%= egg.("shapes", <<~EGG)
+uses io
+
+const Shape = union(enum) {
+    circle: i64
+    rect: Size
+    empty
+}
+
+const Size = struct { w: i64, h: i64 }
+
+fn area(s: Shape) i64 {
+    switch (s) {
+        .circle => |r| { return 3 * r * r }
+        .rect => |sz| { return sz.w * sz.h }
+        .empty => { return 0 }
+    }
+}
+
+fn total(shapes: []Shape) i64 {
+    var sum = 0
+    for (shapes) |s| {
+        sum = sum + area(s)
+    }
+    return sum
+}
+
+fn main(io: Io) void {
+    const shapes = [3]Shape{ Shape{ .circle = 2 }, Shape{ .rect = Size{ .w = 3, .h = 4 } }, .empty }
+    io.print(total(shapes[0..]))   // 24
+}
+EGG
+%>
+  </div>
+</section>
+
+<section class="wrap" id="performance">
+  <h2>Performance</h2>
+  <p class="sub">Every integer operation and every index is checked. The checks cost little.</p>
+  <div class="perf">
+    <div>
+      <h3>Time relative to C <small>(lower is better)</small></h3>
+      <table>
+        <thead><tr><th>program</th><th>Egg</th><th>Rust<sup>*</sup></th><th>Zig<sup>†</sup></th><th>CPython</th><th>Ruby 3.2</th></tr></thead>
+        <tbody>
+          <tr><td>fib(40)</td><td class="hi">1.53×</td><td>1.62×</td><td>1.51×</td><td>95×</td><td>44×</td></tr>
+          <tr><td>sieve, 50M</td><td class="hi">1.10×</td><td>1.04×</td><td>1.19×</td><td>27×</td><td>23×</td></tr>
+          <tr><td>collatz, 3M</td><td class="hi">1.07×</td><td>1.37×</td><td>1.34×</td><td>55×</td><td>26×</td></tr>
+          <tr><td>matmul, 800×800</td><td class="hi">2.31×</td><td>1.11×</td><td>1.23×</td><td>345×</td><td>164×</td></tr>
+        </tbody>
+      </table>
+      <p class="note"><sup>*</sup> overflow checks on. <sup>†</sup> ReleaseSafe. i7-9700K. matmul is behind because eggc does not yet remove bounds checks from inner loops. <a href="<%= gh %>/blob/main/bench/README.md">Benchmarks</a></p>
+    </div>
+    <div>
+      <h3>ONCE Campfire, Egg vs the Rust port <small>(requests/s, higher is better)</small></h3>
+      <%- campfire = [["room page", 13_789, 49_051], ["messages page", 11_807, 45_301], ["sidebar", 12_613, 61_308],
+                      ["search", 12_620, 52_558], ["avatar", 42_810, 56_726], ["static CSS", 49_718, 99_995],
+                      ["/up", 21_688, 120_968], ["post a message", 1_452, 2_409]] -%>
+      <div class="bars">
+        <%- campfire.each do |route, rust, egg_rps| -%>
+        <div class="bar-row">
+          <span class="route"><%= route %></span>
+          <span class="track"><span class="bar" style="width: <%= (100.0 * rust / egg_rps).round(1) %>%"></span><span class="bar egg" style="width: 100%"></span></span>
+          <span class="ratio"><%= format("%.1f", egg_rps.to_f / rust) %>×</span>
+        </div>
+        <%- end -%>
+      </div>
+      <p class="legend"><span class="key"></span> Rust <span class="key egg"></span> Egg, each route scaled to Egg's rate</p>
+      <p class="note">Basecamp's <a href="https://github.com/basecamp/once-campfire-verification">benchmark harness</a> against the Rust port, whose HTML <a href="https://github.com/femto/once-campfire-egg">the Egg port</a> matches byte for byte; both with caches on. With 1,000 WebSocket clients, Egg delivered 209 messages/s to each against Rust's 186, at 47 MiB peak memory against 136.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap split" id="packages">
+  <div>
+    <h2>Packages with clutch</h2>
+    <p><code>clutch</code> is Egg's package manager: dependencies from the index, from git or from a path, a lock file, tests and publishing.</p>
+<pre class="code shell"><code><span class="c"># a program: clutch.toml and src/main.egg</span>
+clutch new chat &amp;&amp; cd chat
+clutch add http
+clutch run</code></pre>
+    <p><a href="<%= gh %>/blob/main/docs/clutch.md">The clutch guide</a> · <a href="https://github.com/femto/clutch-index">The index</a></p>
+  </div>
+  <%- unless packages.empty? -%>
+  <ul class="pkgs">
+    <%- packages.each do |p| -%>
+    <li>
+      <a href="<%= ERB::Util.h(p[:repo]) %>"><strong><%= ERB::Util.h(p[:name]) %></strong></a>
+      <span class="ver"><%= ERB::Util.h(p[:version]) %></span>
+      <%- if p[:desc] -%><p><%= ERB::Util.h(p[:desc]) %></p><%- end -%>
+    </li>
+    <%- end -%>
+  </ul>
+  <%- end -%>
+</section>
+
+<section class="wrap status">
+  <h2>Status</h2>
+  <p>eggc, the first compiler, is written in Ruby and also builds as native binaries with <a href="https://github.com/matz/spinel">Spinel</a>. Modules, capabilities, integer types, pointers, <code>extern fn</code>, owned buffers and memory without a GC are done. Egg is young: expect breaking changes.</p>
+  <div class="cta">
+    <a class="btn primary" href="#install">Install Egg</a>
+    <a class="btn" href="<%= gh %>">Star on GitHub</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Egg is MIT licensed.</span>
+    <span><a href="<%= gh %>">GitHub</a> · <a href="<%= gh %>/blob/main/docs/design.md">Design</a> · <a href="<%= gh %>/blob/main/spec/diagnostics.md">Error codes</a> · <a href="<%= gh %>/releases">Releases</a></span>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b))
+  document.querySelectorAll('.cmd').forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab)
+}))
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = 'Copied' }
+  catch { b.textContent = 'Select it' }
+  setTimeout(() => b.textContent = 'Copy', 1500)
+}))
+if (navigator.platform.startsWith('Win')) document.querySelector('[data-tab=ps]').click()
+</script>
+</body>
+</html>

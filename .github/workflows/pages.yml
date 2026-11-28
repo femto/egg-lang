@@ -1,0 +1,54 @@
+name: Pages
+
+# The site's text comes from femto/egg and femto/clutch-index, so it is
+# rebuilt daily as well as on every push here.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: femto/egg
+          path: egg
+      - uses: actions/checkout@v4
+        with:
+          repository: femto/clutch-index
+          path: clutch-index
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ruby build.rb --egg egg --index clutch-index --check
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
