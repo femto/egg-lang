@@ -10,6 +10,7 @@
 # package list, left out when it is missing.
 
 require "cgi"
+require "digest"
 require "erb"
 require "fileutils"
 require "open3"
@@ -144,7 +145,7 @@ end
 
 class Page
   attr_reader :path, :title, :ids, :nav
-  attr_accessor :html, :h1_id
+  attr_accessor :html, :h1_id, :desc
 
   # path is the page's directory in the site ("" for the home page,
   # "spec/3-types/" for a chapter); nav says which top link is current.
@@ -164,11 +165,11 @@ end
 
 # What templates see: helpers that render into the current page.
 class Ctx
-  attr_reader :page, :version, :packages, :samples, :gh
+  attr_reader :page, :version, :packages, :samples, :gh, :social
 
   def initialize(site, page)
     @site, @page = site, page
-    @version, @packages, @samples = site.version, site.packages, site.samples
+    @version, @packages, @samples, @social = site.version, site.packages, site.samples, site.social
     @gh = GH
   end
 
@@ -234,7 +235,7 @@ class Ctx
 end
 
 class Site
-  attr_reader :version, :packages, :samples, :pages, :chapters
+  attr_reader :version, :packages, :samples, :pages, :chapters, :social
 
   # Where each whole document in the egg repo lives on the site.
   DOCS = { "spec/core.md" => "spec/", "spec/diagnostics.md" => "spec/errors/",
@@ -246,6 +247,17 @@ class Site
     @samples = []
     @pages = []
     @readme = Md.split(Md.read("README.md"), 2)
+    @social = load_social
+  end
+
+  # The card image for link previews: its size from the PNG header, and a
+  # version from its bytes, so X and others fetch it again when it changes.
+  def load_social
+    path = File.join(EGG, "screenshot/social.png")
+    return nil unless File.exist?(path)
+    bytes = File.binread(path)
+    w, h = bytes[16, 8].unpack("NN")
+    { width: w, height: h, version: Digest::SHA256.hexdigest(bytes)[0, 8] }
   end
 
   def load_packages(dir)
@@ -272,6 +284,17 @@ class Site
     hs
   end
 
+  # A page's description for search and link previews: its first real
+  # paragraph (not a byline), as text, cut at a word near 200 characters.
+  def summary(html)
+    html.scan(%r{<p(?: class="sub")?>(.*?)</p>}m).each do |(para)|
+      text = CGI.unescapeHTML(para.gsub(/<[^>]+>/, "")).gsub(/\s+/, " ").strip
+      next if text.size < 40
+      return text.size > 200 ? text[0, 200].sub(/\s+\S*\z/, "") + "…" : text
+    end
+    nil
+  end
+
   # A README section, its "## " heading included, so it fails loudly when
   # one is renamed.
   def readme_section(name)
@@ -284,6 +307,7 @@ class Site
     p = Page.new(path, title, nav)
     ctx = Ctx.new(self, p)
     content = ctx.render(template, **locals)
+    p.desc ||= summary(content) unless path.empty?
     p.html = ctx.render("layout.html.erb", content: content)
     @pages << p
     p

@@ -1,5 +1,8 @@
-<%- desc = "A systems language where a function's power is in its signature, and memory is safe without a GC or lifetime annotations." -%>
+<%- desc = page.desc || "A systems language where a function's power is in its signature, and memory is safe without a GC or lifetime annotations." -%>
 <%- full = page.title ? "#{page.title} · Egg" : "Egg programming language" -%>
+<%- url = "https://femto.github.io/egg-lang/#{page.path}" -%>
+<%- img = social && "https://femto.github.io/egg-lang/social.png?v=#{social[:version]}" -%>
+<%- alt = "Egg: capabilities in the signature, memory safe without a GC. A hello world in Egg." -%>
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,12 +10,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%= h full %></title>
 <meta name="description" content="<%= h desc %>">
+<link rel="canonical" href="<%= url %>">
+<meta property="og:site_name" content="Egg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="<%= url %>">
 <meta property="og:title" content="<%= h full %>">
 <meta property="og:description" content="<%= h desc %>">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://femto.github.io/egg-lang/<%= page.path %>">
-<meta property="og:image" content="https://femto.github.io/egg-lang/social.png">
+<%- if img -%>
+<meta property="og:image" content="<%= img %>">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="<%= social[:width] %>">
+<meta property="og:image:height" content="<%= social[:height] %>">
+<meta property="og:image:alt" content="<%= h alt %>">
+<%- end -%>
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= h full %>">
+<meta name="twitter:description" content="<%= h desc %>">
+<%- if img -%>
+<meta name="twitter:image" content="<%= img %>">
+<meta name="twitter:image:alt" content="<%= h alt %>">
+<%- end -%>
 <link rel="icon" href="<%= u "egg.svg" %>" type="image/svg+xml">
 <link rel="stylesheet" href="<%= u "style.css" %>">
 </head>
