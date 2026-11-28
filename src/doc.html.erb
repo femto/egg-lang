@@ -1,0 +1,13 @@
+<%- spec_nav = binding.local_variable_defined?(:spec_nav) && spec_nav -%>
+<%- body = md(text, source) -%>
+<%- body = link_sections(body) if source.start_with?("spec/") -%>
+<section class="wrap doc">
+  <%- if spec_nav -%>
+<%= render "_spec_nav.html.erb", current: "errors" %>
+  <%- else -%>
+  <%= toc(body) %>
+  <%- end -%>
+  <article class="prose">
+<%= body %>
+  </article>
+</section>

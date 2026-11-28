@@ -1,0 +1,12 @@
+<%- quick = readme("Quick start").sub(/^Code blocks here are highlighted as Zig.*\n/, "") -%>
+<%- body = md([readme("Install"), quick, readme("Commands"), readme("Editor support"), readme("Debugging")].join("\n"), "README.md") -%>
+<section class="wrap page-head">
+  <h1>Learn Egg</h1>
+  <p class="sub">Install eggc and clutch, run a first program, and set up your editor. The <a href="<%= u "spec/" %>">language spec</a> is the full reference.</p>
+</section>
+<section class="wrap doc">
+  <%= toc(body) %>
+  <article class="prose">
+<%= body %>
+  </article>
+</section>

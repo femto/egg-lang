@@ -1,0 +1,25 @@
+<%- page.h1_id = chapter && chapter[:slug] -%>
+<%- body = link_sections(md(text, "spec/core.md")) -%>
+<section class="wrap doc">
+<%= render "_spec_nav.html.erb", current: chapter && chapter[:slug] %>
+  <article class="prose">
+    <%- unless chapter -%>
+    <h1>The Egg language spec</h1>
+    <%- end -%>
+<%= body %>
+    <%- unless chapter -%>
+    <h2>Chapters</h2>
+    <ol class="chapters">
+      <%- @site.chapters.each do |c| -%>
+      <li><a href="<%= u "spec/#{c[:slug]}/" %>"><%= h c[:title].sub(/\A\d+\. /, "") %></a></li>
+      <%- end -%>
+      <li class="extra"><a href="<%= u "spec/errors/" %>">Error codes</a></li>
+    </ol>
+    <%- else -%>
+    <nav class="pager">
+      <%- if prev_ch -%><a href="<%= u "spec/#{prev_ch[:slug]}/" %>">← <%= h prev_ch[:title] %></a><%- else -%><a href="<%= u "spec/" %>">← Introduction</a><%- end -%>
+      <%- if next_ch -%><a class="next" href="<%= u "spec/#{next_ch[:slug]}/" %>"><%= h next_ch[:title] %> →</a><%- else -%><a class="next" href="<%= u "spec/errors/" %>">Error codes →</a><%- end -%>
+    </nav>
+    <%- end -%>
+  </article>
+</section>

@@ -1,10 +1,11 @@
 name: Pages
 
-# The site's text comes from femto/egg and femto/clutch-index, so it is
+# The pages are made from femto/egg and femto/clutch-index, so the site is
 # rebuilt daily as well as on every push here.
 on:
   push:
     branches: [main]
+  pull_request:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -15,7 +16,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -34,16 +35,20 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
+          bundler-cache: true
       - name: Build
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ruby build.rb --egg egg --index clutch-index --check
-      - uses: actions/configure-pages@v5
+        run: bundle exec ruby build.rb --egg egg --index clutch-index --check
+      - name: Check links
+        run: ruby tools/linkcheck.rb _site
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

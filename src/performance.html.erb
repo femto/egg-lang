@@ -1,0 +1,22 @@
+<%- page.ids << ["README.md", "performance"]; page.h1_id = "performance" -%>
+<%- sec = readme("Performance") -%>
+<%- rows = sec.scan(/^\| ([^|]+?) \| ([\d,]+) \| ([\d,]+) \| \*\*[\d.]+×\*\* \|$/).map { |r, rust, e| [r.strip, rust.delete(",").to_i, e.delete(",").to_i] } -%>
+<%- abort "README.md's Campfire table changed shape" if rows.empty? -%>
+<section class="wrap page-head">
+  <h1>Performance</h1>
+  <p class="sub">Near C with every check on, and ahead of the Rust port on a real web app.</p>
+  <h3>ONCE Campfire, the Egg port against the Rust port <small>(requests/s, higher is better)</small></h3>
+  <div class="bars">
+    <%- rows.each do |route, rust, e| -%>
+    <div class="bar-row">
+      <span class="route"><%= h route %></span>
+      <span class="track"><span class="bar" style="width: <%= (100.0 * rust / e).round(1) %>%"></span><span class="bar egg" style="width: 100%"></span></span>
+      <span class="ratio"><%= format("%.1f", e.to_f / rust) %>×</span>
+    </div>
+    <%- end -%>
+  </div>
+  <p class="legend"><span class="key"></span> Rust <span class="key egg"></span> Egg, each route scaled to Egg's rate</p>
+</section>
+<section class="wrap prose">
+<%= md(sec.sub(/\A## Performance\n/, ""), "README.md") %>
+</section>

@@ -1,0 +1,9 @@
+<div class="install" id="install-cmd">
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="sh">macOS / Linux</button>
+    <button role="tab" aria-selected="false" data-tab="ps">Windows</button>
+  </div>
+  <div class="cmd" data-panel="sh"><code>curl -fsSL https://raw.githubusercontent.com/femto/egg/main/install.sh | sh</code><button class="copy" aria-label="Copy">Copy</button></div>
+  <div class="cmd" data-panel="ps" hidden><code>irm https://raw.githubusercontent.com/femto/egg/main/install.ps1 | iex</code><button class="copy" aria-label="Copy">Copy</button></div>
+  <p class="note">Native eggc and clutch for Linux, macOS and Windows. You also need a C compiler.</p>
+</div>

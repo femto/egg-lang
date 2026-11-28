@@ -1,0 +1,30 @@
+<%- text = Md.read("docs/clutch.md") -%>
+<section class="wrap page-head">
+  <h1>Packages</h1>
+  <p class="sub"><code>clutch</code> is Egg's package manager: dependencies from the index, from git or from a path, a lock file, tests and publishing.</p>
+<pre class="code"><code><span class="c"># a program: clutch.toml and src/main.egg</span>
+clutch new chat &amp;&amp; cd chat
+clutch add http
+clutch run</code></pre>
+  <%- unless packages.empty? -%>
+  <h2 id="index">In the index</h2>
+  <ul class="pkgs">
+    <%- packages.each do |p| -%>
+    <li>
+      <a href="<%= h p[:repo] %>"><strong><%= h p[:name] %></strong></a>
+      <span class="ver"><%= h p[:version] %></span>
+      <%- if p[:desc] -%><p><%= h p[:desc] %></p><%- end -%>
+    </li>
+    <%- end -%>
+  </ul>
+  <p class="note">The index is <a href="https://github.com/femto/clutch-index">femto/clutch-index</a>: publishing a package is a pull request there.</p>
+  <%- end -%>
+</section>
+<%- body = md(text.sub(/\A# .*\n/, ""), "docs/clutch.md") -%>
+<section class="wrap doc">
+  <%= toc(body) %>
+  <article class="prose">
+    <h2 id="guide">Using clutch</h2>
+<%= body %>
+  </article>
+</section>

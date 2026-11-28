@@ -1,0 +1,14 @@
+<section class="wrap page-head">
+  <h1>Features</h1>
+  <p class="sub">A small language with a strict compiler: what a function may do is in its signature, and memory mistakes do not compile.</p>
+<%= render "_cards.html.erb" %>
+</section>
+
+<section class="wrap prose">
+<%= md(readme("The compiler catches it"), "README.md") %>
+</section>
+
+<section class="wrap prose">
+<%= md(readme("A longer example"), "README.md") %>
+<p>Egg follows Zig but stays smaller: no operator overloading, implicit conversions or hidden allocation. Function signatures spell out their types; bodies may infer them. The <a href="<%= u "spec/" %>">spec</a> has the whole language, and the <a href="<%= u "design/" %>">design doc</a> why.</p>
+</section>

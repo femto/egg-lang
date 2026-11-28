@@ -1,0 +1,10 @@
+<details class="side" open>
+  <summary>Spec chapters</summary>
+  <ul>
+    <li><a href="<%= u "spec/" %>"<%= ' aria-current="page"' if current.nil? %>>Introduction</a></li>
+    <%- @site.chapters.each do |c| -%>
+    <li><a href="<%= u "spec/#{c[:slug]}/" %>"<%= ' aria-current="page"' if current == c[:slug] %>><%= h c[:title] %></a></li>
+    <%- end -%>
+    <li><a href="<%= u "spec/errors/" %>"<%= ' aria-current="page"' if current == "errors" %>>Error codes</a></li>
+  </ul>
+</details>

@@ -1,0 +1,59 @@
+<%- desc = "A systems language where a function's power is in its signature, and memory is safe without a GC or lifetime annotations." -%>
+<%- full = page.title ? "#{page.title} · Egg" : "Egg programming language" -%>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= h full %></title>
+<meta name="description" content="<%= h desc %>">
+<meta property="og:title" content="<%= h full %>">
+<meta property="og:description" content="<%= h desc %>">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://femto.github.io/egg-lang/<%= page.path %>">
+<meta property="og:image" content="https://femto.github.io/egg-lang/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="<%= u "egg.svg" %>" type="image/svg+xml">
+<link rel="stylesheet" href="<%= u "style.css" %>">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href="<%= u "" %>"><img src="<%= u "egg.svg" %>" alt="" width="22" height="22"> Egg</a>
+    <nav>
+      <%- [["learn", "Learn"], ["features", "Features"], ["performance", "Performance"], ["packages", "Packages"], ["spec", "Spec"]].each do |key, label| -%>
+      <a href="<%= u "#{key}/" %>"<%= ' aria-current="page"' if page.nav == key %>><%= label %></a>
+      <%- end -%>
+      <a href="<%= gh %>">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<%= content %>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Egg is MIT licensed.<%= " Version #{version}." if version %></span>
+    <span><a href="<%= gh %>">GitHub</a> · <a href="<%= u "design/" %>">Design</a> · <a href="<%= u "spec/errors/" %>">Error codes</a> · <a href="<%= gh %>/releases">Releases</a></span>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b))
+  document.querySelectorAll('.cmd').forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab)
+}))
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = 'Copied' }
+  catch { b.textContent = 'Select it' }
+  setTimeout(() => b.textContent = 'Copy', 1500)
+}))
+const win = document.querySelector('[data-tab=ps]')
+if (win && navigator.platform.startsWith('Win')) win.click()
+if (matchMedia("(max-width: 900px)").matches) document.querySelectorAll("details.side").forEach(d => d.open = false)
+</script>
+</body>
+</html>

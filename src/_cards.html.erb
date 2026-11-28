@@ -1,0 +1,12 @@
+<div class="cards">
+  <%- highlights.each do |title, text| -%>
+  <article>
+    <h3><%= h title %></h3>
+    <%= md(text, "README.md") %>
+  </article>
+  <%- end -%>
+  <article>
+    <h3>Built for AI</h3>
+    <p>Strict errors with stable codes, diagnostics as JSON (<code>eggc check --json</code>), and the whole spec in one command (<code>eggc spec</code>) to paste into a prompt.</p>
+  </article>
+</div>
